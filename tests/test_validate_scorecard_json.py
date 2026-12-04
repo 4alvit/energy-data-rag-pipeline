@@ -22,14 +22,23 @@ REPO = "owner/project"
 SHA = "a" * 40
 
 
-def complete() -> dict[str, Any]:
-    """Build v5.6.0 output independently of the validator's contract constants."""
+PINS = {
+    # Hard-coded so the contract is checked against the upstream build rather
+    # than against the validator's own table. One entry also means an action
+    # rollback to an older Scorecard build has to fail the guard.
+    "v5.7.0": "d7552fb3cdc05e9f6426177d3328887304fce554",
+}
+ROLLED_BACK = {
+    "version": "v5.6.0",
+    "commit": "61e84743356275f6ffca23b1b2f2cb945e19eb96",
+}
+
+
+def complete(version: str = "v5.7.0") -> dict[str, Any]:
+    """Build one pinned build's output independently of the validator's constants."""
     return {
         "repo": {"name": f"github.com/{REPO}", "commit": SHA},
-        "scorecard": {
-            "version": "v5.6.0",
-            "commit": "61e84743356275f6ffca23b1b2f2cb945e19eb96",
-        },
+        "scorecard": {"version": version, "commit": PINS[version]},
         "checks": [
             {"name": name, "score": 10}
             for name in (
@@ -64,6 +73,15 @@ class ScorecardJSONTests(unittest.TestCase):
             result = complete()
             result["checks"][0]["score"] = score
             guard.validate(result, REPO, SHA)
+
+    def test_the_pinned_build_is_accepted_and_a_rollback_fails(self) -> None:
+        guard.validate(complete(), REPO, SHA)
+        for change in ({"commit": "b" * 40}, ROLLED_BACK):
+            with self.subTest(change=change):
+                rolled_back = complete()
+                rolled_back["scorecard"].update(change)
+                with self.assertRaises(ValueError):
+                    guard.validate(rolled_back, REPO, SHA)
 
     def test_upstream_packaging_not_applicable_is_preserved(self) -> None:
         result = complete()
@@ -165,6 +183,16 @@ class ScorecardJSONTests(unittest.TestCase):
                 {"version": "v5.5.0", "commit": "c395761df6afe1a69e476bc60a013a94bcbc153f"},
             ),
             ("scorecard", {"version": "v5.6.0", "commit": "b" * 40}),
+            ("scorecard", ROLLED_BACK),
+            (
+                "scorecard",
+                {"version": "v5.7.0", "commit": "61e84743356275f6ffca23b1b2f2cb945e19eb96"},
+            ),
+            (
+                "scorecard",
+                {"version": "v5.7.0", "commit": PINS["v5.7.0"], "extra": True},
+            ),
+            ("scorecard", ["v5.6.0"]),
         ):
             with self.subTest(field=field, value=value):
                 result = complete()

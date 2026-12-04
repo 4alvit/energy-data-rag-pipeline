@@ -32,7 +32,7 @@ jobs:
     timeout-minutes: 40
     steps:
       - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
 
@@ -79,7 +79,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
 
@@ -100,20 +100,13 @@ jobs:
         run: python3 scripts/version_plan.py sync --root . --plan .release-plan.json
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: native-cell-rag-amd64-attempt-${{ github.run_attempt }}
-          path: native-inputs/rag-amd64
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: native-cell-rag-arm64-attempt-${{ github.run_attempt }}
-          path: native-inputs/rag-arm64
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: native-cell-fcc-amd64-attempt-${{ github.run_attempt }}
-          path: native-inputs/fcc-amd64
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: native-cell-fcc-arm64-attempt-${{ github.run_attempt }}
-          path: native-inputs/fcc-arm64
+          pattern: native-cell-*-attempt-*
+          path: native-attempts
+          merge-multiple: false
+      - name: Select each cell's newest uploaded attempt
+        run: >-
+          python3 scripts/native_containers.py select --inputs native-attempts
+          --output native-inputs
       - name: Assemble exact candidate assets without rebuilding
         env:
           VERSION: ${{ inputs.version }}
@@ -133,4 +126,4 @@ jobs:
           path: ${{ inputs.release_plan_artifact != '' && 'release-assets/package/*' || 'release-dist/*' }}
           if-no-files-found: error
           compression-level: 0
-          retention-days: 14
+          retention-days: 3
