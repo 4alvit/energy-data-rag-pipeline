@@ -145,6 +145,56 @@ class ClientTest(unittest.TestCase):
                 client.arguments()
             self.assertEqual(error.exception.code, 2)
 
+    def test_collection_uses_each_artifacts_newest_uploaded_attempt(self):
+        """A failed-only rerun uploads only some artifacts; older ones still count."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            download = root / ".release-download"
+            for attempt, payload in ((1, b"older"), (2, b"newer")):
+                directory = download / f"release-assets-run-7-attempt-{attempt}"
+                directory.mkdir(parents=True)
+                (directory / "package.tar.gz").write_bytes(payload)
+            fuzz = download / "release-assets-fuzz-run-7-attempt-1"
+            fuzz.mkdir()
+            (fuzz / "fuzz-report.json").write_bytes(b"report")
+            with mock.patch.object(client, "ROOT", root):
+                client.collect_assets()
+            assets = root / ".release-assets"
+            self.assertEqual(
+                sorted(path.name for path in assets.iterdir()),
+                ["fuzz-report.json", "package.tar.gz"],
+            )
+            self.assertEqual((assets / "package.tar.gz").read_bytes(), b"newer")
+            self.assertEqual((assets / "fuzz-report.json").read_bytes(), b"report")
+
+    def test_collection_accepts_a_single_artifact_extracted_at_the_root(self):
+        """One matching artifact is extracted into .release-download directly."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / ".release-download"
+            source.mkdir()
+            (source / "SHA256SUMS").write_text("checksums")
+            (source / "package.tar.gz").write_bytes(b"bytes")
+            with mock.patch.object(client, "ROOT", root):
+                client.collect_assets()
+            assets = root / ".release-assets"
+            self.assertEqual((assets / "package.tar.gz").read_bytes(), b"bytes")
+            self.assertEqual((assets / "SHA256SUMS").read_text(), "checksums")
+
+    def test_missing_download_names_the_rerun_that_restores_it(self):
+        """A failed-only rerun downloads nothing; report that, not a bad path."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            with (
+                mock.patch.object(client, "ROOT", root),
+                self.assertRaises(ValueError) as error,
+            ):
+                client.collect_assets()
+            message = str(error.exception)
+            self.assertIn("re-run all jobs", message)
+            self.assertNotIn("real directories", message)
+            self.assertFalse((root / ".release-assets").exists())
+
     def test_collection_rejects_symlink_escape_before_creating_output(self):
         """Reject a download-root symlink rather than reading outside the checkout."""
         with tempfile.TemporaryDirectory() as temp:
