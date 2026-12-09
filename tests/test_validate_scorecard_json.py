@@ -22,16 +22,25 @@ REPO = "owner/project"
 SHA = "a" * 40
 
 
-def complete() -> dict[str, Any]:
-    """Build v5.6.0 output independently of the validator's contract constants."""
+PINS = {
+    # Hard-coded so the contract is checked against the upstream build rather
+    # than against the validator's own table. One entry also means an action
+    # rollback to an older Scorecard build has to fail the guard.
+    "v5.7.0": "d7552fb3cdc05e9f6426177d3328887304fce554",
+}
+ROLLED_BACK = {
+    "version": "v5.6.0",
+    "commit": "61e84743356275f6ffca23b1b2f2cb945e19eb96",
+}
+
+
+def complete(version: str = "v5.7.0") -> dict[str, Any]:
+    """Build one pinned build's output independently of the validator's constants."""
     return {
         "repo": {"name": f"github.com/{REPO}", "commit": SHA},
-        "scorecard": {
-            "version": "v5.6.0",
-            "commit": "61e84743356275f6ffca23b1b2f2cb945e19eb96",
-        },
+        "scorecard": {"version": version, "commit": PINS[version]},
         "checks": [
-            {"name": name, "score": -1 if name in {"Contributors", "Signed-Releases"} else 10}
+            {"name": name, "score": 10}
             for name in (
                 "Binary-Artifacts",
                 "Branch-Protection",
@@ -65,6 +74,15 @@ class ScorecardJSONTests(unittest.TestCase):
             result["checks"][0]["score"] = score
             guard.validate(result, REPO, SHA)
 
+    def test_the_pinned_build_is_accepted_and_a_rollback_fails(self) -> None:
+        guard.validate(complete(), REPO, SHA)
+        for change in ({"commit": "b" * 40}, ROLLED_BACK):
+            with self.subTest(change=change):
+                rolled_back = complete()
+                rolled_back["scorecard"].update(change)
+                with self.assertRaises(ValueError):
+                    guard.validate(rolled_back, REPO, SHA)
+
     def test_upstream_packaging_not_applicable_is_preserved(self) -> None:
         result = complete()
         check = next(check for check in result["checks"] if check["name"] == "Packaging")
@@ -94,10 +112,46 @@ class ScorecardJSONTests(unittest.TestCase):
                     guard.validate(result, REPO, SHA)
 
     def test_invalid_or_incomplete_checks_fail(self) -> None:
-        for score in (-1, -2, 11, True, "10", None):
-            with self.subTest(score=score):
+        for original in complete()["checks"]:
+            for score in (-1, -2, 11, True, "10", None):
+                with self.subTest(name=original["name"], score=score):
+                    result = complete()
+                    check = next(x for x in result["checks"] if x["name"] == original["name"])
+                    check["score"] = score
+                    with self.assertRaises((TypeError, ValueError)):
+                        guard.validate(result, REPO, SHA)
+
+    def test_no_releases_is_distinct_from_signed_release_errors(self) -> None:
+        result = complete()
+        check = next(x for x in result["checks"] if x["name"] == "Signed-Releases")
+        check.update(score=-1, reason="no releases found")
+        guard.validate(result, REPO, SHA)
+        for change in (
+            {"reason": "no release found"},
+            {"reason": "internal error: no releases found"},
+            {"reason": "No releases found"},
+            {"reason": None},
+            {"error": "API failed"},
+            {"score": -1.0},
+        ):
+            with self.subTest(change=change):
+                invalid = copy.deepcopy(result)
+                check = next(x for x in invalid["checks"] if x["name"] == "Signed-Releases")
+                check.update(change)
+                with self.assertRaises((TypeError, ValueError)):
+                    guard.validate(invalid, REPO, SHA)
+        invalid = complete()
+        contributor = next(x for x in invalid["checks"] if x["name"] == "Contributors")
+        contributor.update(score=-1, reason="no releases found")
+        with self.assertRaises((TypeError, ValueError)):
+            guard.validate(invalid, REPO, SHA)
+
+    def test_explicit_errors_fail_even_with_valid_scores(self) -> None:
+        for original in complete()["checks"]:
+            with self.subTest(name=original["name"]):
                 result = complete()
-                result["checks"][0]["score"] = score
+                check = next(x for x in result["checks"] if x["name"] == original["name"])
+                check.update(score=5, error="API failed")
                 with self.assertRaises((TypeError, ValueError)):
                     guard.validate(result, REPO, SHA)
 
@@ -129,6 +183,16 @@ class ScorecardJSONTests(unittest.TestCase):
                 {"version": "v5.5.0", "commit": "c395761df6afe1a69e476bc60a013a94bcbc153f"},
             ),
             ("scorecard", {"version": "v5.6.0", "commit": "b" * 40}),
+            ("scorecard", ROLLED_BACK),
+            (
+                "scorecard",
+                {"version": "v5.7.0", "commit": "61e84743356275f6ffca23b1b2f2cb945e19eb96"},
+            ),
+            (
+                "scorecard",
+                {"version": "v5.7.0", "commit": PINS["v5.7.0"], "extra": True},
+            ),
+            ("scorecard", ["v5.6.0"]),
         ):
             with self.subTest(field=field, value=value):
                 result = complete()

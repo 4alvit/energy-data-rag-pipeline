@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "energy-rag-pipeline"
-version = "0.2.12"
+version = "0.2.21"
 description = "RAG pipeline for Victron/energy documentation with pgvector and LangChain"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -14,6 +14,7 @@ dependencies = [
     # Core API
     "fastapi>=0.139.0",
     "uvicorn>=0.51.0",
+    "websockets>=17.4",
     "pydantic-settings>=2.6.0",
     "python-multipart>=0.0.20",
 
@@ -31,6 +32,8 @@ dependencies = [
     # Document ingestion
     "pymupdf>=1.23.0",
     "beautifulsoup4>=4.12.0",
+    # Security floor for CSS selector complexity in untrusted documents.
+    "soupsieve>=4.0.0",
     "requests>=2.31.0",
     "markdown>=3.6.0",
 
@@ -66,7 +69,8 @@ anthropic = [
     "langchain-anthropic>=0.2.0",
 ]
 mcp = [
-    "mcp[cli]>=2.0.0",
+    "mcp[cli]>=2.2.0",
+    "opentelemetry-api>=1.45.1",
 ]
 
 [project.scripts]

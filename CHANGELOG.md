@@ -1,17 +1,160 @@
 # Changelog
 
+## [0.2.21] - Unreleased
+
+### Changed
+
+- keep local instruction files out of git.
+- add a navigation index for docs/.
+- isolate every auto-merge base edit (#238).
+- preserve merge identity and withdrawn auto-merge requests (#237).
+- skip heavy qualification for ordinary documentation (#231).
+- Complete dependency update migration to Renovate (#230).
+- Keep dependency sources and generated exports coupled (#229).
+- Complete dependency update migration to Renovate (#228).
+- recheck automatic publication source (#226).
+- reconcile lost creation responses (#225).
+
+### Upgrade
+
+Use the existing package and container update procedure to obtain the rebuilt RAG application and FCC sidecar. No configuration or data migration is required. Preserve local configuration, credentials and data volumes, and retain the previous immutable artifacts for rollback. Publication does not deploy the update.
+
+### Security
+
+- Require websockets 17.4 or newer and update the main RAG application lock from 15.0.1 to 17.4. This covers the LangGraph SDK and LangSmith dependency graph independently of the FCC sidecar and preserves the security floor during fresh resolution, without changing their versions or enabling the optional OpenAI realtime extra.
+- Update the FCC sidecar's hash-locked websockets dependency from 15.0.1 to 17.4, which bounds fragmented-message buffering ([GHSA-6m5v-9gmr-5665](https://github.com/python-websockets/websockets/security/advisories/GHSA-6m5v-9gmr-5665)). Keep the exact FCC upstream source and every other FCC dependency unchanged. The pinned default FCC application exposes HTTP routes; this corrects an installed dependency without asserting that an affected WebSocket receive path was exposed.
+
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.20]
+
+### Security
+
+- Require websockets 17.4 or newer and update the main RAG application lock from 15.0.1 to 17.4. This covers the LangGraph SDK and LangSmith dependency graph independently of the FCC sidecar and preserves the security floor during fresh resolution, without changing their versions or enabling the optional OpenAI realtime extra.
+- Update the FCC sidecar's hash-locked websockets dependency from 15.0.1 to 17.4, which bounds fragmented-message buffering ([GHSA-6m5v-9gmr-5665](https://github.com/python-websockets/websockets/security/advisories/GHSA-6m5v-9gmr-5665)). Keep the exact FCC upstream source and every other FCC dependency unchanged. The pinned default FCC application exposes HTTP routes; this corrects an installed dependency without asserting that an affected WebSocket receive path was exposed.
+
+### Upgrade
+
+Use the existing package and container update procedure to obtain the rebuilt RAG application and FCC sidecar. No configuration or data migration is required. Preserve local configuration, credentials and data volumes, and retain the previous immutable artifacts for rollback. Publication does not deploy the update.
+
+## [0.2.19]
+
+### Changed
+
+- Update the FCC sidecar's locked dnspython dependency to 2.9.0 while retaining the existing universal platform dependencies.
+- Update Pylint to 4.0.9 in the development lock and pre-commit hook.
+
+### Upgrade
+
+Use the existing package and container update procedure. Preserve local configuration, credentials and data volumes, and retain the previous immutable artifacts for rollback. Rebuild the FCC sidecar to receive its dependency update; publishing this release does not deploy it.
+
+### Security
+
+- dnspython 2.9.0 fixes excessive CPU consumption when parsing untrusted DNS messages ([GHSA-45c3-73f7-pv4m](https://github.com/rthalley/dnspython/security/advisories/GHSA-45c3-73f7-pv4m)). This update applies to the FCC sidecar dependency set.
+- Pylint 4.0.9 replaces its pickle-backed cache format ([GHSA-22qq-2fwx-7p67](https://github.com/pylint-dev/pylint/security/advisories/GHSA-22qq-2fwx-7p67)). The development-tool issue requires an attacker-writable cache; no active compromise is asserted.
+
+## [0.2.18]
+
+### Changed
+
+- Require OpenTelemetry API 1.45.1 or newer for the MCP extra and refresh its runtime lock.
+- Add inbound metadata regression checks for normal, boundary-size and oversized tracestate values.
+
+### Upgrade
+
+Install the new package or container through the existing release procedure. Preserve local configuration and credentials, and retain the previous immutable artifacts for rollback. Publishing this release does not deploy it.
+
+### Security
+
+- Refresh the fuzzing environment to certifi 2026.10.19 and the Torch-transitive setuptools dependency to 84.1.0, addressing GHSA-6q48-6c7w-9gw2 and GHSA-xmj3-9gf7-h52w.
+
+Fix [GHSA-xcq7-p3pf-p88h](https://github.com/open-telemetry/opentelemetry-python/security/advisories/GHSA-xcq7-p3pf-p88h), an availability issue caused by unbounded tracestate parsing in OpenTelemetry API through 1.45.0. The optional MCP service parses W3C context from inbound request metadata. The patched standard propagator rejects oversized tracestate while retaining valid parent trace context.
+
+## [0.2.17] - 2026-10-20
+
+### Changed
+
+- Update aiohttp to 3.14.4 and its required yarl URL dependency to 1.25.1 in both the application and FCC dependency locks.
+- Validate the complete documentation corpus in a temporary directory so tests detect stale content without modifying the checkout.
+
+### Upgrade
+
+Use the existing update procedure, preserve local configuration and retain the previous immutable package for rollback. No configuration migration is required.
+
+### Security
+
+- Update the locked development tools to filelock 4.2.1 and virtualenv 21.14.13, addressing CVE-2026-112940 and CVE-2026-115586. Application dependencies and required security checks are unchanged.
+
+Required dependency, source and release checks remain enabled. This maintenance beta does not claim a new application vulnerability fix or device acceptance.
+
+## [0.2.16] - 2026-10-18
+
+### Changed
+
+- Refresh pinned shared review, merge and RC fuzzing workflows while preserving the required CI gates.
+
+### Upgrade
+
+This is a maintenance release with no configuration or data migration. Preserve installation-specific configuration and retain the previous package for rollback.
+
+### Security
+
+Required CI, dependency checks and source-bound RC qualification remain enabled. No additional runtime security fix is claimed.
+
+## [0.2.15] - 2026-10-17
+
+### Changed
+
+- Add illustrated RC fuzzing process and results documentation and link it from the project guides.
+
+### Upgrade
+
+This documentation release preserves runtime behavior and configuration from 0.2.14, including its MCP session-retention fix. Keep the existing deployment and configuration rollback procedure.
+
+### Security
+
+No new runtime security fix is claimed. The release documents the existing bounded, source-bound RC fuzzing checks and their limits.
+
+## [0.2.14] - 2026-10-16
+
+### Security
+
+Require MCP Python SDK 2.2.0 or newer and lock the container dependency to 2.2.0, fixing unbounded stateful Streamable HTTP session retention (CVE-2026-59951 / GHSA-84m7-p3x7-pcfv). Verify session capacity, deletion and expiry through the production MCP server's HTTP application.
+
+### Upgrade
+
+Replace the API/MCP container or upgrade the installed `mcp` extra. Existing stateful HTTP sessions may need to reconnect after restart or 30 minutes without an active request. The SDK caps simultaneous sessions at 10,000 and returns HTTP 503 when full; ended and expired sessions release capacity. Stdio transport and stored RAG data are unchanged. Continue restricting the MCP endpoint to trusted clients.
+
+## [0.2.13] - 2026-10-14
+
+### Changed
+
+- Validate each public release candidate with bounded, network-isolated fuzz campaigns against its exact source revision.
+- Require positive engine execution counts, instrumented production code and validated seed corpora; retain source-bound reports and diagnostic evidence.
+- Run deterministic seed and configuration checks in ordinary CI without starting mutation campaigns on betas.
+
+### Upgrade
+
+Use the existing installation procedure, preserve local configuration and keep the previous accepted package for rollback. This maintenance release updates release validation and does not change the application configuration format. Deployment and applicable device or integration acceptance remain separate from publication.
+
+### Security
+
+RC publication rejects absent or invalid source-bound fuzz reports. The fuzz runner bounds corpus paths, file types and size. No application vulnerability or new target-device acceptance is claimed by these tooling changes.
+
 ## [0.2.12]
 
 ### Changed
 
+Forum downloads now use the same exact verified-chain TLS policy as the MCP and corpus clients. Add an opt-in local/offline deployment profile that uses pre-staged models and trusted loopback Ollama/PostgreSQL, rejecting unmanaged SDK TLS and download fallback.
+
 Give FCC a bounded startup grace period before liveness checks begin, so slow initialization does not cause a restart loop. Open the next beta series after stable 0.2.11, including the TLS, dependency and release-verification improvements added since that release.
 
 ### Upgrade
+
+The compatibility deployment remains the default. To opt into `STRICT_LOCAL_PROFILE`, follow `docs/tls-policy.md`, export the offline flags before startup and provide verified local model directories. Replace weak forum certificate chains; normal certificate/hostname verification remains required.
 
 Preserve PostgreSQL/pgvector data and existing broker and certificate settings. The FCC deployment permits up to ten minutes for startup and retains liveness checks after initialization. Publishing this beta does not apply the deployment manifests or migrate stored data.
 

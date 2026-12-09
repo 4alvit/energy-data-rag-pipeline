@@ -1,5 +1,7 @@
 # Energy Data RAG Pipeline
 
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/15474/badge)](https://www.bestpractices.dev/en/projects/15474)
+
 [![Fuzzing: RC only](https://img.shields.io/badge/Fuzzing-RC%20only-blue)](docs/fuzzing.md)
 
 ![Python](https://img.shields.io/badge/python-3.12+-blue.svg)
@@ -48,8 +50,8 @@ backups. Follow that procedure before applying the changed storage manifests.
 ## Installation channel
 
 Use a reviewed [GitHub release](https://github.com/4alvit/energy-data-rag-pipeline/releases)
-or a source checkout pinned to its tag. As of 12 October 2026, stable is
-`v0.2.11`; `energy-rag-pipeline` is the Python project name, but no distribution
+or a source checkout pinned to its tag. As of 3 November 2026, stable is
+`v0.2.20`; `energy-rag-pipeline` is the Python project name, but no distribution
 with that name is published on PyPI. `pip install energy-rag-pipeline` is not a
 supported installation command.
 
@@ -61,7 +63,7 @@ images or deploy services. See [release and image operations](docs/release-and-i
 
 ```bash
 # Clone the explicit stable source release and enter
-git clone --branch v0.2.11 --depth 1 https://github.com/4alvit/energy-data-rag-pipeline.git
+git clone --branch v0.2.20 --depth 1 https://github.com/4alvit/energy-data-rag-pipeline.git
 cd energy-data-rag-pipeline
 
 # Copy env template
@@ -341,3 +343,11 @@ The actual citation extraction and reference formatter receive synthetic generat
 
 Release artifact identity, build receipts and local reproduction are documented in
 [release packaging](docs/release-packaging.md).
+
+## Project participation and maintenance
+
+See [Contributing](CONTRIBUTING.md), [Governance](GOVERNANCE.md), the [Code of Conduct](CODE_OF_CONDUCT.md), [Security policy](SECURITY.md), and the [roadmap](ROADMAP.md). The [OpenSSF evidence index](docs/openssf-evidence.md) records source and validation scope; only the public badge record establishes an awarded level.
+
+For a single-host installation with pre-staged models, the optional
+[local/offline profile](docs/tls-policy.md#localoffline-deployment-profile)
+enforces the documented outbound TLS and local service boundaries.

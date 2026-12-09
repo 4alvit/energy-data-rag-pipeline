@@ -31,10 +31,16 @@ CHECKS = frozenset(
         "Maintained",
     }
 )
-# Preserve the pinned upstream action policy: these checks are not reported.
-DISABLED = frozenset({"Contributors", "Signed-Releases"})
-VERSION = {"version": "v5.6.0", "commit": "61e84743356275f6ffca23b1b2f2cb945e19eb96"}
+# The full upstream JSON includes all 18 checks, regardless of SARIF policy.
+# Exactly the Scorecard build the pinned action embeds is accepted: a new
+# upstream build must be revalidated against the checks and result fields below
+# before it is listed, and rolling the action back to an older build fails too.
+VERSIONS = {"v5.7.0": "d7552fb3cdc05e9f6426177d3328887304fce554"}
 PACKAGING_ABSENT = "packaging workflow not detected"
+NOT_APPLICABLE = {
+    "Packaging": PACKAGING_ABSENT,
+    "Signed-Releases": "no releases found",
+}
 
 
 def validate(result: object, repository: str, commit: str) -> None:
@@ -45,7 +51,12 @@ def validate(result: object, repository: str, commit: str) -> None:
         raise TypeError("Scorecard JSON must be an object")
     if result.get("repo") != {"name": f"github.com/{repository}", "commit": commit}:
         raise ValueError("Scorecard analyzed a different repository or commit")
-    if result.get("scorecard") != VERSION:
+    scorecard = result.get("scorecard")
+    if (
+        not isinstance(scorecard, dict)
+        or set(scorecard) != {"version", "commit"}
+        or VERSIONS.get(scorecard.get("version")) != scorecard.get("commit")
+    ):
         raise ValueError("Scorecard version changed; revalidate the completeness contract")
     checks = result.get("checks")
     if not isinstance(checks, list):
@@ -59,21 +70,24 @@ def validate(result: object, repository: str, commit: str) -> None:
             raise ValueError("Unexpected or duplicate Scorecard check")
         seen.add(name)
         score = check.get("score")
-        # Pinned evaluation/packaging.go emits this normal not-applicable result;
-        # checks/packaging.go wraps runtime failures as prefixed internal errors.
+        # Reviewed Packaging and Signed-Releases evaluators emit exact normal results;
+        # runtime failures are not covered by these narrow not-applicable exceptions.
         # JSON2 omits Error, but preserves the exact reason and score.
         if (
-            name == "Packaging"
+            name in NOT_APPLICABLE
             and isinstance(score, int)
             and score == -1
-            and check.get("reason") == PACKAGING_ABSENT
+            and check.get("reason") == NOT_APPLICABLE[name]
             and check.get("error") is None
         ):
             continue
-        # In pinned v5.6.0 every runtime-error constructor sets score=-1;
+        # In the pinned Scorecard build every runtime-error constructor sets score=-1;
         # JSON2 retains that score even though it omits CheckResult.Error.
-        if name not in DISABLED and (
-            not isinstance(score, int) or isinstance(score, bool) or not 0 <= score <= 10
+        if (
+            not isinstance(score, int)
+            or isinstance(score, bool)
+            or not 0 <= score <= 10
+            or check.get("error") is not None
         ):
             raise ValueError(f"Incomplete Scorecard check: {name}")
     if seen != CHECKS:
