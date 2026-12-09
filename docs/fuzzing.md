@@ -1,5 +1,9 @@
 # Release-candidate fuzz testing
 
+See the [illustrated RC fuzzing process and verified rollout results](https://github.com/victron-venus/venus-os-ci-toolkit/blob/main/docs/rc-fuzzing-results.md)
+for the shared release flow, evidence requirements and a dated cross-project
+snapshot. The project-specific scope and reproduction guidance below still apply.
+
 ## Scope and assertions
 
 **citations.** The actual citation extraction and reference formatter receive synthetic generated answers against a one-document fixture. Unknown citations cannot become sources, repeated citations must deduplicate, and the original answer is retained. No model, embedding service, database or document download is used.
@@ -74,3 +78,115 @@ unit-test or seed-only replay on another platform is not an instrumented fuzz ru
 The README badge **Fuzzing: RC only** describes this configured policy. It is a
 static label, not a live success indicator or claim of Google OSS-Fuzz enrollment.
 The specific RC's Actions result and receipt are the execution evidence.
+
+
+## Deterministic preflight in ordinary CI
+
+For relevant changes in a public repository, the existing CI configuration
+contract job installs the hash-locked Python 3.12 fuzz dependencies, runs
+`pip check`, and replays the committed corpus with Atheris `-runs=0`.
+This is deterministic seed replay: it does not start the timed mutation
+campaign. Timed fuzzing remains exclusive to release candidates. The shared
+preflight has a four-minute total budget, including dependency setup.
+
+The `preflight-paths` entries in `.github/fuzz.json` select the relevant
+production, dependency and harness changes. Shared contract, manifest and
+workflow changes also trigger this check; missing comparison history runs
+the check conservatively. Unrelated changes can skip this extra replay.
+
+Before replay, the shared helper verifies that the following declarations
+refer to project-local Python functions already instrumented by the
+harness. Missing import instrumentation fails the check instead of
+silently counting executions with incomplete feedback:
+
+- `energy_rag.retrieval.citations.extract_citations`
+- `energy_rag.retrieval.citations.format_citations`
+
+Update these declarations when production functions move or are renamed.
+They prove that the selected code is instrumented; they do not prove
+exhaustive path coverage. Keep positive and rejected-input corpus cases
+and independent semantic assertions alongside the existing unit tests.
+
+## Release artifact selection and retries
+
+Fresh release package uploads and RC fuzz evidence use
+`-run-<run_id>-attempt-<run_attempt>` names. Candidate and final collection
+download every attempt of the triggering run and keep each artifact's newest
+attempt, so **Re-run failed jobs** publishes with the uploads that succeeded
+before the failure.
+
+Packages, build receipts and the RC fuzz report are accepted from any earlier
+attempt of the same repository, source commit and workflow run. Run ID, source
+SHA and the frozen version plan are still checked exactly; a later attempt,
+another run or another source never matches. A successful validation job that a
+rerun reports with its original clocks must repeat an execution an earlier
+attempt of the same run recorded unchanged. Use **Re-run all jobs** when the
+retained inputs expired or the failure happened after publication started, and
+only if the allocator and release policy permit reuse of that reservation.
+
+For a fresh candidate or final build, once publication has started
+(`begin_publication`), or its external publication result is partial or uncertain,
+inspect the existing release, tags and assets before retrying. A consumed build
+number requires a new workflow run and reservation authorized by the release
+policy; an existing immutable tag may also require a new base version. Never
+reset the release ledger, overwrite assets or retag to force a retry. Historical
+byte promotion of an accepted RC keeps its reserved number and follows the
+existing promotion policy.
+
+Mutation remains limited to an explicit RC dispatch on the public default
+branch. A report describes one source revision and run, not complete platform
+coverage or device acceptance. Ordinary receipt verification and project
+acceptance remain separate release prerequisites. See the shared
+[evidence contract](rc-fuzzing.md).
+
+The native PR checks still reuse the build adapter. Their four exact
+`native-cell-<product>-<arch>-attempt-<attempt>` uploads stay attempt-scoped, and
+assembly selects each cell's newest attempt of the same run before validating
+it. Within the release pipeline, native validation delegates to its existing
+release gate; the final package artifact alone gains the run suffix.
+
+### Package receipt identity
+
+Fresh publication verifies each staged package receipt against the independently
+supplied repository, source commit and workflow run, at or before the current
+attempt. Receipts created before this migration, or offline without an Actions
+identity, cannot qualify a fresh publication. A failed-only rerun may publish
+packages an earlier attempt produced; rerun a producer when its receipt is
+missing.
+
+Historical promotion and retained-evidence validation keep their existing checks.
+Receipt coverage validates the staged files; the expected packages and platforms
+still require a separate completeness check. Existing release approval and device
+acceptance policies continue to apply.
+
+See the shared [receipt migration guide](https://github.com/victron-venus/venus-os-ci-toolkit/blob/main/docs/release-workflow.md#migrate-package-receipt-identity-without-replacing-the-release-engine).
+
+### Complete package producer inventory
+
+`versioning.required_build_receipts` declares the exact package and signature
+receipt filenames required by this project's final publisher. Each authenticated
+receipt must match the repository, source commit and workflow run, from an
+attempt at or before the current one. A missing producer or an unexpected
+receipt stops fresh publication, even when the remaining packages are valid. RC fuzz evidence is checked separately; pre-signing
+checks do not require a signature receipt that has not been created yet.
+
+Before publication begins, rerun the failed producers only when the allocator
+and release policy permit reusing that reservation. After publication begins or
+its outcome is uncertain, inspect existing tags, releases and assets before a
+policy-authorized new run; never reset the ledger or accept a later-attempt or
+cross-run receipt.
+Historical RC promotion keeps its accepted source policy. Keep this explicit
+inventory aligned with producer changes; it does not replace package-format,
+signature or device acceptance checks.
+
+## Updating the fuzz dependencies
+
+Renovate updates the exact Atheris/LangChain requirement input and regenerates
+its Linux/Python 3.12 lock with the literal allowlisted uv 0.13.4 command below.
+Shell execution and source builds are disabled. This preserves the existing
+Linux closure without introducing unrelated universal platform markers.
+Review the input and hash-locked output together and run the normal fuzz checks.
+
+```sh
+uv pip compile .github/requirements-fuzz.in --generate-hashes --python-version 3.12 --python-platform x86_64-unknown-linux-gnu --no-build --output-file .github/requirements-fuzz.txt
+```

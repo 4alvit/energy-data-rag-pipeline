@@ -25,6 +25,13 @@ All settings are environment variables (prefix-less), also loadable from a
 Provider packages (`langchain-openai`, `langchain-anthropic`) are optional
 extras: `[...--extra openai --extra anthropic]`; the Docker image ships both.
 
+If the LLM client cannot be initialized, the API can still start with a working
+database and embedding model. `POST /query/search` remains available, while
+`POST /query` returns 503. Client initialization is attempted once during
+startup, with no retry on incoming queries; fix the dependency or configuration
+and restart the API to enable generation. Invalid strict local deployment
+settings still abort startup before database or model initialization.
+
 ### Free LLM via Free Claude Code (FCC)
 
 [Free Claude Code](https://github.com/Alishahryar1/free-claude-code) exposes a
@@ -102,3 +109,13 @@ Notes:
    spells out the full `DATABASE_URL`).
 3. `Settings` is cached via `lru_cache` at import time; restart the process to
    apply changes.
+
+
+## Local/offline deployment
+
+The optional `STRICT_LOCAL_PROFILE=true` configuration enforces trusted loopback
+Ollama/PostgreSQL and pre-staged local models. It rejects unmanaged remote SDK
+transports and retains exact verified-chain checks for owned HTTPS clients.
+See [the full profile and its trust boundary](tls-policy.md#localoffline-deployment-profile)
+for required environment variables and migration steps. This option is disabled
+by default for compatibility with existing remote-provider deployments.
