@@ -168,7 +168,10 @@ class NativeValidationTest(unittest.TestCase):
             downloads,
             [
                 {
-                    "pattern": "native-cell-*-attempt-*",
+                    "pattern": (
+                        "native-cell-*-attempt-*-run-${{ github.run_id }}"
+                        "-attempt-${{ github.run_attempt }}"
+                    ),
                     "path": "native-attempts",
                     "merge-multiple": "false",
                 }
