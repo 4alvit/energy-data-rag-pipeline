@@ -26,12 +26,17 @@ PRODUCTS = {
     "fcc": "energy-rag-fcc-container.oci.tar",
 }
 ARCHITECTURES = {"amd64": ("x86_64", "X64"), "arm64": ("aarch64", "ARM64")}
+ATTEMPT = r"-attempt-(?P<attempt>[1-9][0-9]*)"
+RUN_ATTEMPT = r"(?:-run-(?P<run>[1-9][0-9]*)" + r"-attempt-(?P<run_attempt>[1-9][0-9]*))?"
 CELL_UPLOAD = re.compile(
     r"native-cell-(?P<cell>(?:"
     + "|".join(PRODUCTS)
     + r")-(?:"
     + "|".join(ARCHITECTURES)
-    + r"))-attempt-(?P<attempt>[1-9][0-9]*)\Z",
+    + r"))"
+    + ATTEMPT
+    + RUN_ATTEMPT
+    + r"\Z",
     re.ASCII,
 )
 SBOM = "https://spdx.dev/Document"
@@ -451,6 +456,10 @@ def select(inputs, output):
         )
         matched = CELL_UPLOAD.fullmatch(entry.name)
         oci.require(matched is not None, f"Unexpected native upload name: {entry.name}")
+        oci.require(
+            matched["run_attempt"] is None or matched["run_attempt"] == matched["attempt"],
+            f"Native upload run attempt differs: {entry.name}",
+        )
         cell, attempt = matched["cell"], int(matched["attempt"])
         if cell not in chosen or attempt > chosen[cell][0]:
             chosen[cell] = (attempt, entry)
