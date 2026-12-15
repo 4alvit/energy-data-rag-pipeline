@@ -8,7 +8,7 @@
 # requirements.in; the build backend is separately hash-locked.
 # Admin UI (model/provider config) is served on the same port as the proxy.
 
-FROM python:3.14-slim@sha256:38252129834048ebaf378a26f982717f92dc6328708291e8638eb3d9c5940e58
+FROM python:3.14-slim@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e
 
 ARG FCC_REF=9b334dedfec842a4ad340a95f6332ac5acf2bb7f
 
