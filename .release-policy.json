@@ -91,13 +91,13 @@
         "value": "package"
       }
     ],
-    "toolkit_revision": "2cdf603f9933740252f038af4218c2a2547aa6a3",
+    "toolkit_revision": "2702ecb5af59e4e41565d59e42df1ad69e28254a",
     "required_build_receipts": [
       "release-inputs-package.json"
     ]
   },
   "fuzzing": {
-    "toolkit_ref": "2cdf603f9933740252f038af4218c2a2547aa6a3"
+    "toolkit_ref": "8a845706d8698e46fc3edc67cd7b8b2ce30f54de"
   },
   "change_scope": {
     "documentation_paths": [
@@ -115,5 +115,8 @@
   },
   "release_concurrency": {
     "queue": "single"
+  },
+  "version_state": {
+    "file": "version"
   }
 }
