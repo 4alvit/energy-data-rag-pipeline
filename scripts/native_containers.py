@@ -20,6 +20,7 @@ import merge_oci_archives as oci
 import package_release as package
 import release_version_adapter
 import version_plan
+import version_state
 
 PRODUCTS = {
     "rag": "energy-data-rag-pipeline-container.oci.tar",
@@ -72,6 +73,63 @@ def fingerprint(source, names):
     return hashlib.sha256(oci.canonical({"files": entries})).hexdigest()
 
 
+def verify_state_checkout(root, policy, plan):
+    """Bind a single-source checkout to placeholders plus the planned stamp."""
+    root = Path(root).resolve(strict=True)
+    head = subprocess.check_output(  # nosec B603, B607
+        ["git", "-C", str(root), "rev-parse", "HEAD"], text=True
+    ).strip()
+    oci.require(head == plan["source_sha"], "Checkout HEAD differs from release plan source SHA")
+    authored = version_state.state_file(policy)
+
+    def committed(name):
+        return subprocess.check_output(  # nosec B603, B607
+            [
+                "git",
+                "-C",
+                str(root),
+                "cat-file",
+                "--filters",
+                f"--path={name}",
+                f"{head}:{name}",
+            ]
+        )
+
+    def require_authored(base, name):
+        match = re.fullmatch(r"(\s*)(\S+)(\s*)", base.decode())
+        oci.require(
+            match is not None and match.group(2) == plan["base_version"],
+            f"Committed version input differs from planned base: {name}",
+        )
+
+    grouped = {}
+    for item in policy["versioning"]["files"]:
+        grouped.setdefault(item["path"], []).append(item)
+    if authored not in grouped:
+        require_authored(committed(authored), authored)
+    for name, declarations in grouped.items():
+        original = committed(name)
+        if name == authored:
+            require_authored(original, name)
+        else:
+            for item in declarations:
+                if item.get("value", "package") in {"build", "apple-build"}:
+                    continue
+                placeholder = version_state.placeholder(item)
+                checked, _ = version_plan._edit(original, item, placeholder)
+                oci.require(
+                    checked == original,
+                    f"Committed version input must carry the placeholder {placeholder}: {name}",
+                )
+        expected = original
+        for item in declarations:
+            expected, _ = version_plan._edit(
+                expected, item, version_plan.projected_value(plan, item)
+            )
+        current = version_plan._path(root, name).read_bytes()
+        oci.require(current in (original, expected), f"Undeclared changes in version input: {name}")
+
+
 def binding(root, version, channel):
     """Require the committed checkout and exact current Actions attempt."""
     policy = json.loads((root / ".release-policy.json").read_text())
@@ -84,7 +142,10 @@ def binding(root, version, channel):
         if plan_path.exists():
             plan = json.loads(plan_path.read_text())
             # Validates the exact checkout plus only its declared version overlay.
-            version_plan.verify_checkout(root, policy, plan)
+            if version_state.state_file(policy) is not None:
+                verify_state_checkout(root, policy, plan)
+            else:
+                version_plan.verify_checkout(root, policy, plan)
             changed = set(
                 command(["git", "diff", "--name-only", "-z", "HEAD"], cwd=root).split("\0")
             ) - {""}
