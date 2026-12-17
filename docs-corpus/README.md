@@ -1,7 +1,7 @@
 # Documentation Corpus (generated)
 
-Generated: 2026-12-16T16:11:00+00:00
-Records: 228 (~187,293 chars)
+Generated: 2026-12-17T05:39:04+00:00
+Records: 228 (~187,635 chars)
 
 Produced by `scripts/export_docs_corpus.py` from `docs/*.md` and `README.md`.
 
