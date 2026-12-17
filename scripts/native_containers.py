@@ -362,6 +362,32 @@ def smoke(root, archive, product, arch, expected, checked, endpoint):
     return result
 
 
+def materialize_validation_source(root, source, policy):
+    """Write the authored base over placeholders when a build has no frozen plan.
+
+    PR validation builds the committed tree, whose declared inputs carry
+    placeholders under version_state. The disposable snapshot receives the
+    authored number so the installed metadata and smoke identity are real.
+    A frozen plan has already stamped the checkout before the snapshot.
+    """
+    authored = version_state.state_file(policy)
+    if authored is None or release_version_adapter.resolve_plan_path(Path(root)).exists():
+        return
+    # The authored file is also a declared input; it already carries the base.
+    filtered = {
+        **policy,
+        "versioning": {
+            **policy["versioning"],
+            "files": [item for item in policy["versioning"]["files"] if item["path"] != authored],
+        },
+    }
+    updates = version_state.materialized_inputs(
+        source, filtered, version_state.read_authored(source, policy)
+    )
+    for name, updated in updates.items():
+        version_plan._path(source, name).write_bytes(updated)
+
+
 def build(root, output, product, arch, version, channel):
     """Build one image on matching hosted hardware, without QEMU or registry pushes."""
     expected = binding(root, version, channel)
@@ -387,6 +413,9 @@ def build(root, output, product, arch, version, channel):
     with TemporaryDirectory(prefix="native-source-") as directory:
         source = Path(directory).resolve()
         names = package.snapshot(root, source)
+        if names:
+            policy = json.loads((Path(root) / ".release-policy.json").read_text())
+            materialize_validation_source(root, source, policy)
         inputs_digest = fingerprint(source, names)
         context, dockerfile = (
             (source / config["context"]).resolve(),

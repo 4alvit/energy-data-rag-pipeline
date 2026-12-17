@@ -19,8 +19,8 @@ import package_release as package
 import release_version_adapter as adapter
 import stage_release_assets as staging
 import version_plan as versions
-import version_state
 import version_receipt as receipts
+import version_state
 
 
 class ProjectVersioningTest(unittest.TestCase):
@@ -77,7 +77,6 @@ class ProjectVersioningTest(unittest.TestCase):
             [
                 sys.executable,
                 str(self.root / "scripts/apply_release_plan.py"),
-                
                 "--root",
                 str(self.root),
                 "--plan",
@@ -178,6 +177,39 @@ class ProjectVersioningTest(unittest.TestCase):
                 stream.write("\n# changed after plan preparation\n")
             with self.assertRaisesRegex(ValueError, "outside the version overlay"):
                 native.binding(self.root, self.base, "beta")
+
+    def test_native_validation_snapshot_materializes_only_without_a_plan(self):
+        import native_containers as native
+
+        source = self.root / "validation-source"
+        source.mkdir()
+        package.snapshot(self.root, source)
+        native.materialize_validation_source(self.root, source, self.policy)
+        metadata = tomllib.loads((source / "pyproject.toml").read_text())
+        self.assertEqual(metadata["project"]["version"], self.base)
+        lock = tomllib.loads((source / "uv.lock").read_text())
+        self.assertEqual(
+            [
+                item["version"]
+                for item in lock["package"]
+                if item["name"] == metadata["project"]["name"]
+            ],
+            [self.base],
+        )
+        # The checkout itself keeps the committed placeholders.
+        self.assertEqual(
+            self.originals["pyproject.toml"], (self.root / "pyproject.toml").read_bytes()
+        )
+
+        plan = self.freeze()
+        planned_source = self.root / "planned-source"
+        planned_source.mkdir()
+        package.snapshot(self.root, planned_source)
+        before = (planned_source / "pyproject.toml").read_bytes()
+        native.materialize_validation_source(self.root, planned_source, self.policy)
+        self.assertEqual((planned_source / "pyproject.toml").read_bytes(), before)
+        planned = tomllib.loads(before.decode())["project"]["version"]
+        self.assertEqual(planned, versions.projections(plan, "pep440")["package"])
 
 
 if __name__ == "__main__":
