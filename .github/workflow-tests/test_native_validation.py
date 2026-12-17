@@ -232,12 +232,19 @@ class NativeValidationTest(unittest.TestCase):
         self.assertEqual(set(release["on"]), {"push", "schedule", "workflow_dispatch"})
         jobs = release["jobs"]
         self.assertEqual(jobs["build"]["uses"], "./.github/workflows/release-build.yml")
-        self.assertEqual(set(jobs["gate"]["needs"]), {"prepare", "checks", "build", "fuzz"})
+        self.assertEqual(
+            set(jobs["gate"]["needs"]),
+            {"prepare", "checks", "build", "fuzz", "proven"},
+        )
         self.assertIn("gate", jobs["candidate"]["needs"])
         gate_steps = [step for step in jobs["gate"]["steps"] if "run" in step]
         self.assertEqual(len(gate_steps), 1)
         gate_script = gate_steps[0]["run"]
-        self.assertIn("dict.fromkeys(('prepare', 'checks', 'build'), 'success')", gate_script)
+        self.assertIn(
+            "dict.fromkeys(('prepare', 'checks', 'build', 'proven'), 'success')",
+            gate_script,
+        )
+        self.assertIn("proof.get('outputs', {}).get('proven') != 'true'", gate_script)
         self.assertIn("raise SystemExit", gate_script)
 
 
