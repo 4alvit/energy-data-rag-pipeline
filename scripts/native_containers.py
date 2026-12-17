@@ -584,7 +584,11 @@ def assemble(root, inputs, output, version, channel):
     oci.require({path.name for path in inputs.iterdir()} == cells, "Native cell inventory differs")
     with TemporaryDirectory(prefix="native-assembly-source-") as directory:
         source = Path(directory).resolve()
-        inputs_digest = fingerprint(source, package.snapshot(root, source))
+        names = package.snapshot(root, source)
+        if names:
+            policy = json.loads((Path(root) / ".release-policy.json").read_text())
+            materialize_validation_source(root, source, policy)
+        inputs_digest = fingerprint(source, names)
     receipts, archives = {}, {}
     # Validate all cells before creating any candidate output.
     for product in PRODUCTS:
