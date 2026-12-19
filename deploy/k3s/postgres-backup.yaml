@@ -54,6 +54,10 @@ spec:
   timeZone: Etc/UTC
   concurrencyPolicy: Forbid
   startingDeadlineSeconds: 3600
+  # Parked stack (k3s-self-healing deployments/15-energy-rag): postgres is at 0
+  # replicas, so every run fails "connection refused". Omitting suspend here is
+  # how deploy/k3s/kustomization.yaml re-armed the CronJob; unsuspend with the DB.
+  suspend: true
   successfulJobsHistoryLimit: 2
   failedJobsHistoryLimit: 3
   jobTemplate:
