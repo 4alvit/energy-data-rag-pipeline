@@ -35,6 +35,13 @@
   },
   "packageRules": [
     {
+      "description": "Hold httpx below 0.29. python-telegram-bot 22.8 — the latest release — requires httpx>=0.27,<0.29, and deploy/fcc/requirements.in pins python-telegram-bot==22.8 beside httpx. The FCC compile is one universal graph, so a httpx 0.29 proposal makes it unsatisfiable and aborts the artifact step for the whole application-dependencies group: 'Because python-telegram-bot>=22.8 depends on httpx>=0.27,<0.29 and you require httpx==0.29.0, we can conclude that your requirements and python-telegram-bot>=22.8 are incompatible.' Cost: this repository stops receiving httpx updates; every other package in the group keeps moving. Lift: when python-telegram-bot publishes a release that admits httpx>=0.29, delete this rule and let the group carry both together. Verified with uv 0.13.4: the recorded compile command fails with httpx==0.29.0 and succeeds with 0.28.1.",
+      "matchPackageNames": [
+        "httpx"
+      ],
+      "allowedVersions": "<0.29"
+    },
+    {
       "description": "Compiled requirements are regenerated with their recorded uv pip compile command.",
       "matchFileNames": [
         "deploy/fcc/requirements-build.txt",
