@@ -827,7 +827,7 @@ wheels = [
 
 [[package]]
 name = "fastapi"
-version = "0.168.3"
+version = "0.168.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "annotated-doc" },
@@ -840,9 +840,9 @@ dependencies = [
     { name = "typing-inspection", version = "0.4.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.15'" },
     { name = "typing-inspection", version = "0.4.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.15'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/10/90/26e35edac22d795c259f9c54dc97c28a08b53ec03c35225bfc5426974341/fastapi-0.168.3.tar.gz", hash = "sha256:cf94ae7ed632d1aefcd67c57367eef87550e553be913298775648f731fcc6c02", size = 569014, upload-time = "2026-12-17T21:44:07.009Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/22/6c/d99381b3fdd5762e1bde4242d4a1e104be4c5914f0f1d2acd841febc50ab/fastapi-0.168.4.tar.gz", hash = "sha256:20f79c987662b83fffef28c71b4893335f5019638e05ab99d9da7c836bed107a", size = 569264, upload-time = "2026-12-21T14:34:56.817Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5e/96/f77bb3a0a3fdaa6877bbe4cebf2b9792e495a267c3ded1483fe73f296b58/fastapi-0.168.3-py3-none-any.whl", hash = "sha256:8e53f25ff06f116f30b2478938bce798b8456b2c0ae0d3ef91939ae423226fcb", size = 165471, upload-time = "2026-12-17T21:44:05.508Z" },
+    { url = "https://files.pythonhosted.org/packages/39/36/29dcafbb49f78f9aa9b421c2f3594de4490cff8e69edeb464cdf4ce4b2ae/fastapi-0.168.4-py3-none-any.whl", hash = "sha256:93a769d406576581ac037d6f4b6a16f065b6a010f4749175a11a20506cafaf66", size = 165487, upload-time = "2026-12-21T14:34:55.367Z" },
 ]
 
 [[package]]
@@ -1331,7 +1331,7 @@ wheels = [
 
 [[package]]
 name = "langchain"
-version = "1.7.0"
+version = "1.7.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "langchain-core" },
@@ -1339,14 +1339,14 @@ dependencies = [
     { name = "pydantic", version = "2.13.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.15'" },
     { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.15'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/75/a1/0fd122b43291056eafa256d407711f693ec5c2594ded380722f1d77f82ca/langchain-1.7.0.tar.gz", hash = "sha256:3bc542540004ad1af9390593f774e16601068eb6e82e1f36364a3b89ef5d74d4", size = 756447, upload-time = "2026-12-15T00:01:13.203Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/97/c7/45904e7289783b3c4b25e8115b1ef6df8d52c6fd46f65c1a81ced609cec8/langchain-1.7.1.tar.gz", hash = "sha256:764a3f4827b328217d213df3f3e984bc3af2ea74644a3a9bcffecf6329931cd1", size = 807754, upload-time = "2026-12-21T06:49:44.359Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a4/ae/ed36e09dd08013b2b84fd723eeab04e4b7d49518543390aeb32bf463e9ba/langchain-1.7.0-py3-none-any.whl", hash = "sha256:5ba88989e2d3f06e25f82f71bbf9f62f1a7813a9363ff532416f21d23552c89e", size = 192789, upload-time = "2026-12-15T00:01:11.119Z" },
+    { url = "https://files.pythonhosted.org/packages/6e/60/69fe7376f889c43d2c99e7368eaaeefdb9a908ebababc3861c902fd98050/langchain-1.7.1-py3-none-any.whl", hash = "sha256:23d3d32b8e8b1eb0409f14d27acf0edbfd606831ee3cfc43ed9e5cfc56cec9fa", size = 193896, upload-time = "2026-12-21T06:49:43.033Z" },
 ]
 
 [[package]]
 name = "langchain-anthropic"
-version = "1.9.1"
+version = "1.9.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anthropic" },
@@ -1354,9 +1354,9 @@ dependencies = [
     { name = "pydantic", version = "2.13.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.15'" },
     { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.15'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/69/dd/e53678d30304f480637bcc2777db2b9e087874ccd0246cacdac2733fc760/langchain_anthropic-1.9.1.tar.gz", hash = "sha256:ca04bf4c97425cff45474333fc045811dd523f077e1b3a28e9125e1079def098", size = 762068, upload-time = "2026-12-11T23:07:44.626Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/2d/aa/cfdfe444358e1544fe2082861248571cc90e90a7f689f3c3d9f6bd8ea893/langchain_anthropic-1.9.2.tar.gz", hash = "sha256:d682d1bccb09e42d8fe3e13ff0eb0b92fc8c36066efa9ce881a526c9990200a0", size = 813857, upload-time = "2026-12-21T06:51:16.6Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b1/0b/cda0733f11a50a0d2cc7eed28811f5027573b567f9efe3e9935dffdc0442/langchain_anthropic-1.9.1-py3-none-any.whl", hash = "sha256:228546f3526b4155c112b7b973e259721f158375f5919c29f907301fb0f69a1b", size = 75388, upload-time = "2026-12-11T23:07:43.124Z" },
+    { url = "https://files.pythonhosted.org/packages/0f/4e/fc69411886be84a7efaa59185cd0797df35f58712144990b4afd16d32b44/langchain_anthropic-1.9.2-py3-none-any.whl", hash = "sha256:6771dcebd700faf550ac755d9a17f2af2c1c661f74d2ace3538a86bdef4128cd", size = 75395, upload-time = "2026-12-21T06:51:15.463Z" },
 ]
 
 [[package]]
