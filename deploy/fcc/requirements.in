@@ -52,7 +52,7 @@ pydantic==2.14.4
 pydantic-core==2.50.5
 pydantic-extra-types==2.11.1
 pydantic-settings==2.16.4
-pygments==2.21.0
+pygments==2.21.1
 pyobjc-core==13.1 ; sys_platform == 'darwin'
 pyobjc-framework-cocoa==13.1 ; sys_platform == 'darwin'
 pyobjc-framework-quartz==13.1 ; sys_platform == 'darwin'
