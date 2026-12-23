@@ -42,7 +42,7 @@ markdown-it-py==4.4.0
 markupsafe==3.0.4
 mdurl==0.1.2
 multidict==6.9.1
-openai==3.74.1
+openai==3.76.1
 pillow==13.0.0 ; sys_platform == 'darwin' or sys_platform == 'win32'
 propcache==0.5.4
 pyasn1==0.6.5
