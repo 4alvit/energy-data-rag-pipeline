@@ -237,9 +237,18 @@ class NativeValidationTest(unittest.TestCase):
             {"prepare", "checks", "build", "fuzz", "proven"},
         )
         self.assertIn("gate", jobs["candidate"]["needs"])
-        gate_steps = [step for step in jobs["gate"]["steps"] if "run" in step]
-        self.assertEqual(len(gate_steps), 1)
-        gate_script = gate_steps[0]["run"]
+        gate_steps = {
+            step.get("id"): step["run"]
+            for step in jobs["gate"]["steps"]
+            if "run" in step and step.get("id")
+        }
+        self.assertEqual(set(gate_steps), {"profile", "unevaluated"})
+        gate_script = gate_steps["profile"]
+        self.assertIn("unevaluated=", gate_steps["unevaluated"])
+        self.assertEqual(
+            jobs["gate"]["outputs"]["unevaluated"],
+            "${{ steps.unevaluated.outputs.unevaluated }}",
+        )
         self.assertIn(
             "dict.fromkeys(('prepare', 'checks', 'build', 'proven'), 'success')",
             gate_script,
