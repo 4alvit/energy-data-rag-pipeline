@@ -242,9 +242,9 @@ jsonpointer==3.2.1 \
     # via
     #   jsonpatch
     #   langchain-core
-langchain-core==1.9.7 \
-    --hash=sha256:2f7583f9be523d25d4b84b5eb1d585eb9fab919eb3a11aeabe02e54fb8166823 \
-    --hash=sha256:fec7818d984ea87558e84de69ab39c6417860cd05aac3ec5fa1e546c64898720
+langchain-core==1.9.8 \
+    --hash=sha256:2dbc5bd7a895a6d701fe2f8e000dc7c11427d92d33c59df7e1475389ea7a0867 \
+    --hash=sha256:3185da87973748b3218a18e6c15333112f21c9d862bb0597c5d9ff6bc8e6997f
     # via -r .github/requirements-fuzz.in
 langchain-protocol==0.0.22 \
     --hash=sha256:61267bc9f478c9df35ccdafd9fdf556b2698435232d59def54b3809bb02585bb \
