@@ -19,7 +19,7 @@ discord-py==2.7.1
 distro==1.9.0
 dnspython==2.9.2
 email-validator==2.4.0
-fastapi==0.170.9
+fastapi==0.170.10
 fastapi-cli==0.0.35
 fastapi-cloud-cli==0.29.3
 fastar==0.12.0
@@ -43,7 +43,7 @@ markupsafe==3.0.4
 mdurl==0.1.2
 multidict==6.9.1
 openai==3.77.0
-pillow==13.0.0 ; sys_platform == 'darwin' or sys_platform == 'win32'
+pillow==13.1.0 ; sys_platform == 'darwin' or sys_platform == 'win32'
 propcache==0.5.4
 pyasn1==0.6.5
 pyasn1-modules==0.4.2
@@ -77,7 +77,7 @@ socksio==1.0.0
 starlette==1.11.2
 tiktoken==0.14.0
 truststore==0.10.5 ; sys_platform != 'emscripten'
-typer==0.35.0
+typer==0.36.0
 typing-extensions==4.16.0
 typing-inspection==0.4.5
 urllib3==2.8.1
